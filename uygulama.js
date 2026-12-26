@@ -1,8 +1,8 @@
-import { ayikla } from "./adlar.js?v=fea19f07";
-import * as depo from "./depo.js?v=fea19f07";
-import { degisim, karma, listeEkle, oncekiListe, sonListe, yerleri } from "./listeler.js?v=fea19f07";
-import { ULKE, ULKELER, siteAdresi } from "./ulkeler.js?v=fea19f07";
-import { adlariAl, listeyiAl, muzikAdresi } from "./youtube.js?v=fea19f07";
+import { ayikla } from "./adlar.js?v=3c4e6b57";
+import * as depo from "./depo.js?v=3c4e6b57";
+import { degisim, karma, listeEkle, oncekiListe, sonListe, yerleri } from "./listeler.js?v=3c4e6b57";
+import { ULKE, ULKELER, siteAdresi } from "./ulkeler.js?v=3c4e6b57";
+import { adlariAl, listeyiAl, muzikAdresi } from "./youtube.js?v=3c4e6b57";
 
 const SAAT = 60 * 60 * 1000;
 const DENETIM_ARASI = 6 * SAAT; // açılışta ve pencereye dönünce, son denetim bundan eskiyse kendiliğinden bakılır
@@ -58,8 +58,9 @@ function satirCiz(kod, kimlik, sira, onceki, yerler) {
       d?.fark > 0 && h("small", { class: "artti" }, `▲ ${d.fark}`),
       d?.fark < 0 && h("small", { class: "azaldi" }, `▼ ${-d.fark}`)),
     h("img", { src: `https://i.ytimg.com/vi/${kimlik}/mqdefault.jpg`, alt: "", loading: "lazy", decoding: "async", width: 64, height: 36 }),
-    // Dokunmatikte aynı sekme: YouTube Music uygulaması açılırken geride boş sekme kalmasın
-    h("a", { class: "sarki", href: muzikAdresi(kimlik, ULKE[liste].liste), target: dokunmatik ? null : "_blank", title: ipucu }, sarki),
+    // Dokunmatikte bağlantıyı YouTube Music uygulaması açar. Aynı sekme: geride boş sekme kalmasın. Liste yok: uygulama, ülke listesi
+    // eklenmiş bağlantılarda basılanı değil hep aynı şarkıyı açıyordu (kullanıcının telefonu, 26 Aralık 2026); tarayıcıda sorun yok
+    h("a", { class: "sarki", href: muzikAdresi(kimlik, dokunmatik ? null : ULKE[liste].liste), target: dokunmatik ? null : "_blank", title: ipucu }, sarki),
     h("span", { class: "sanatci" }, sanatci),
     oteki.length > 0 && h("span", { class: "rozetler" },
       ...oteki.slice(0, genis).map(([k, s]) => h("button", { type: "button", class: "rozet", "data-git": k, title: `${ULKE[k].ad} listesinde ${s}. sırada, göster` }, `${ULKE[k].kisa} ${s}`)),

@@ -1,7 +1,7 @@
 // Seçimlerin ve listelerin saklandığı yer: bilgisayardaki programda veri/durum.json (sunucu.py),
 // sayfa internette yayımlanırsa (sunucu yok) o cihazın tarayıcısı.
-import { buda, duzelt } from "./listeler.js?v=fea19f07";
-import { ULKE } from "./ulkeler.js?v=fea19f07";
+import { buda, duzelt } from "./listeler.js?v=3c4e6b57";
+import { ULKE } from "./ulkeler.js?v=3c4e6b57";
 
 const AD = "dunya-ne-dinliyor";
 export let sunucu = false;

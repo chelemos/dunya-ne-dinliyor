@@ -71,5 +71,5 @@ export async function adlariAl(kimlikler) {
   return sonuc;
 }
 
-// Şarkı ülke listesinin içinde açılır: bitince YouTube Music sıradaki şarkıya geçer
-export const muzikAdresi = (kimlik, liste) => `https://music.youtube.com/watch?v=${kimlik}&list=${liste}`;
+// liste verilirse şarkı o listenin içinde açılır: bitince YouTube Music sıradaki şarkıya geçer. Verilmezse yalnız şarkı açılır
+export const muzikAdresi = (kimlik, liste) => `https://music.youtube.com/watch?v=${kimlik}` + (liste ? `&list=${liste}` : "");
