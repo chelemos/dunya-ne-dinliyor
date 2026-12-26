@@ -1,0 +1,16 @@
+{
+  "name": "Dünya Ne Dinliyor",
+  "short_name": "Dünya Ne Dinliyor",
+  "description": "Ülkelerin YouTube'da haftanın en popüler 100 şarkısı yan yana",
+  "lang": "tr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#10201b",
+  "theme_color": "#10201b",
+  "icons": [
+    { "src": "simge-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "simge-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "simge-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

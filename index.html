@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Dünya Ne Dinliyor</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Ülkelerin YouTube'da haftanın en popüler 100 şarkısı yan yana">
+<meta name="theme-color" content="#10201b">
+<meta name="robots" content="noindex">
+<!-- YouTube'un gömülü oynatıcısı sayfanın adresini görmek zorunda: "no-referrer" yapılmaz -->
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Dünya Ne Dinliyor">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="icon" href="simge.ico" sizes="any">
+<link rel="apple-touch-icon" href="simge-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preconnect" href="https://i.ytimg.com">
+<link rel="stylesheet" href="stil.css?v=fea19f07">
+<script type="module" src="uygulama.js?v=fea19f07"></script>
+</head>
+<body>
+<div class="ust">
+  <div class="ad">
+    <h1>Dünya Ne Dinliyor</h1>
+    <p id="durum" role="status">Açılıyor…</p>
+  </div>
+  <div class="isler">
+    <div id="gorunum" role="group" aria-label="Görünüm">
+      <button type="button" data-gorunum="yan">Yan yana</button><button type="button" data-gorunum="karma">Karma</button>
+    </div>
+    <button type="button" id="ortak" aria-pressed="false" hidden>Ortak<span> şarkılar</span> <b></b></button>
+    <button type="button" id="sec">Ülke seç</button>
+  </div>
+  <button type="button" id="guncelle" class="asil">Güncelle</button>
+</div>
+
+<main id="alan">
+  <div id="kolonlar"></div>
+  <footer>
+    <p>Sıralama: <a href="https://www.youtube.com/channel/UCrKZcyOJVWnJ60zM1XWllNw/playlists" target="_blank">YouTube Music Global Charts</a>,
+      haftanın en popüler 100 şarkısı. Yükselme ve düşmeyi YouTube değil bu program hesaplar: listeyi, kaydettiği bir önceki listeyle karşılaştırır.
+      Karma sıra da bu programın tahminidir; ülkelerin dinlenme büyüklüğünü <a href="https://kworb.net/youtube/insights/" target="_blank">kworb.net</a>'ten (Kasım 2026) alır.</p>
+    <p>Seçimlerin ve listeler yalnız bu cihazda durur, listeler en çok 30 gün saklanır.</p>
+    <p><a href="https://www.youtube.com/t/terms" target="_blank">YouTube Hizmet Şartları</a>
+      <a href="https://policies.google.com/privacy" target="_blank">Google Gizlilik Politikası</a></p>
+  </footer>
+</main>
+
+<aside id="alici" hidden>
+  <div id="alici-kutu"></div>
+  <p>YouTube'dan alınıyor: <b id="alici-ulke"></b></p>
+</aside>
+
+<dialog id="secici" aria-labelledby="secici-baslik">
+  <form method="dialog">
+    <div class="secici-ust">
+      <h2 id="secici-baslik">Ülke seç</h2>
+      <input type="search" id="ara" placeholder="Ülke ara" aria-label="Ülke ara" autocomplete="off" spellcheck="false">
+    </div>
+    <!-- autofocus: dokunmatikte arama kutusu odaklanıp klavye açılmasın -->
+    <div id="ulkeler" tabindex="-1" autofocus></div>
+    <div class="secici-alt">
+      <span id="secili-adet"></span>
+      <button class="asil">Tamam</button>
+    </div>
+  </form>
+</dialog>
+</body>
+</html>
