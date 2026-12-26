@@ -1,8 +1,8 @@
-import { ayikla } from "./adlar.js?v=6a338c82";
-import * as depo from "./depo.js?v=6a338c82";
-import { degisim, karma, listeEkle, oncekiListe, sonListe, yerleri } from "./listeler.js?v=6a338c82";
-import { ULKE, ULKELER, siteAdresi } from "./ulkeler.js?v=6a338c82";
-import { LISTE_SINIRI, adlariAl, listeAdresi, listeKur, listeyiAl, muzikAdresi, tvAdresi } from "./youtube.js?v=6a338c82";
+import { ayikla } from "./adlar.js?v=0956f4c8";
+import * as depo from "./depo.js?v=0956f4c8";
+import { degisim, karma, listeEkle, oncekiListe, sonListe, yerleri } from "./listeler.js?v=0956f4c8";
+import { ULKE, ULKELER, siteAdresi } from "./ulkeler.js?v=0956f4c8";
+import { LISTE_SINIRI, adlariAl, listeAdresi, listeKur, listeyiAl, muzikAdresi, tvAdresi } from "./youtube.js?v=0956f4c8";
 
 const SAAT = 60 * 60 * 1000;
 const DENETIM_ARASI = 6 * SAAT; // açılışta ve pencereye dönünce, son denetim bundan eskiyse kendiliğinden bakılır
@@ -415,6 +415,23 @@ secici.addEventListener("close", () => {
   depo.kaydet(durum);
   gerekenleriGuncelle();
 });
+
+// Televizyonda kumandanın imleci ekranın kenarına dayanınca tarayıcı (TV Bro) altındaki yeri fare tekerleğiyle kaydırıyor: sağ-sol ters
+// geliyor, imleç başlığın ya da ülke penceresinin kenarındaysa hiçbir şey kaymıyor. Ekrandaki listeyi imlecin gittiği yöne biz kaydırıyoruz.
+if (tv) {
+  let x = NaN, gidis = 0, an = -Infinity;
+  let cevir = -1; // imlecin gidişinden öğrenilir: tarayıcı bir gün yönü düzeltirse burası kendiliğinden uyar
+  addEventListener("pointermove", e => {
+    const fark = Math.sign(e.clientX - x); // ilk harekette NaN
+    if (fark) [gidis, an] = [fark, e.timeStamp];
+    x = e.clientX;
+  });
+  addEventListener("wheel", e => {
+    e.preventDefault(); // yukarı-aşağıda da: tarayıcı kaydırmaya bir başlarsa hemen ardından gelen sağ-solu da kendisi, ters kaydırıyor
+    if (e.deltaX && Math.abs(e.timeStamp - an) < 100) cevir = gidis * Math.sign(e.deltaX); // sayfa takılınca eski tekerlek yeni hareketten sonra gelebiliyor
+    (secici.open ? bul("ulkeler") : alan).scrollBy(cevir * e.deltaX, e.deltaY);
+  }, { passive: false });
+}
 
 document.addEventListener("visibilitychange", () => {
   if (!durum || document.hidden) return;
