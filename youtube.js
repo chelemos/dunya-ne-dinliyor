@@ -19,25 +19,21 @@ function oynaticiYukle() {
   });
 }
 
-// Ülkenin bu haftaki listesi: video kimlikleri, 1. sıradan başlayarak. Oynatıcı kutunun içinde görünür (YouTube şartı:
-// en az 200x200, üstü örtülmez) ve hiçbir şey çalmaz. Her ülke için sıfırdan kurulur: aynı oynatıcıya yeni liste
+// Kutuda bir oynatıcı kurar, sor(oynatici) bir değer verene kadar bekler ve o değeri döndürür. Oynatıcı görünür (YouTube şartı:
+// en az 200x200, üstü örtülmez) ve hiçbir şey çalmaz. Her soruda sıfırdan kurulur: aynı oynatıcıya yeni liste
 // verilince kısa süre önceki ülkenin listesini döndürüyor (26 Aralık 2026'da Almanya yerine Fransa geldi).
-export async function listeyiAl(liste, kutu) {
+async function oynaticiyaSor(ayarlar, kutu, sor) {
   const YT = await oynaticiYukle();
   const yer = document.createElement("div");
   kutu.replaceChildren(yer);
   let oynatici;
   try {
-    oynatici = new YT.Player(yer, { width: 320, height: 200, playerVars: { listType: "playlist", list: liste, hl: "tr", playsinline: 1 } });
+    oynatici = new YT.Player(yer, { width: 320, height: 200, playerVars: { ...ayarlar, hl: "tr", playsinline: 1 } });
     const son = Date.now() + 15000;
-    let boy = 0, ayni = 0;
-    while (Date.now() < son) {
+    while (Date.now() < son && kutu.isConnected) { // ekran yeniden çizilince kutu gider, beklemek boşuna
       await bekle(150);
-      const l = oynatici.getPlaylist?.(); // oynatıcı hazır olunca gelir
-      if (!l?.length || oynatici.getPlaylistId?.() !== liste) continue;
-      ayni = l.length === boy ? ayni + 1 : 0;
-      boy = l.length;
-      if (ayni >= 2) return [...l];
+      const cevap = sor(oynatici); // oynatıcının işlevleri hazır olunca gelir
+      if (cevap) return cevap;
     }
     throw new Error(navigator.onLine ? "zaman" : "internet");
   } finally {
@@ -45,6 +41,25 @@ export async function listeyiAl(liste, kutu) {
     kutu.replaceChildren();
   }
 }
+
+// Ülkenin bu haftaki listesi: video kimlikleri, 1. sıradan başlayarak
+export function listeyiAl(liste, kutu) {
+  let boy = 0, ayni = 0;
+  return oynaticiyaSor({ listType: "playlist", list: liste }, kutu, oynatici => {
+    const l = oynatici.getPlaylist?.();
+    if (!l?.length || oynatici.getPlaylistId?.() !== liste) return null;
+    ayni = l.length === boy ? ayni + 1 : 0;
+    boy = l.length;
+    return ayni >= 2 && [...l];
+  });
+}
+
+// Verilen şarkılardan, sırası bozulmadan, YouTube'un kurduğu geçici çalma listesinin kimliği (TLGG…). Oynatıcıya "playlist" ile
+// verilen şarkılara YouTube böyle bir liste açıyor ve oynatıcının video adresine yazıyor; YouTube Music bu listeyi baştan
+// sona çalıyor. 200'den çok şarkıya liste açmıyor (26 Aralık 2026'da denendi).
+export const LISTE_SINIRI = 200;
+export const listeKur = (kimlikler, kutu) => oynaticiyaSor({ playlist: kimlikler.join(",") }, kutu,
+  oynatici => oynatici.getVideoUrl?.()?.match(/[?&]list=(TLGG[\w-]+)/)?.[1]);
 
 async function adAl(kimlik) {
   const adres = "https://www.youtube.com/oembed?format=json&url=" + encodeURIComponent("https://www.youtube.com/watch?v=" + kimlik);
@@ -73,3 +88,6 @@ export async function adlariAl(kimlikler) {
 
 // liste verilirse şarkı o listenin içinde açılır: bitince YouTube Music sıradaki şarkıya geçer. Verilmezse yalnız şarkı açılır
 export const muzikAdresi = (kimlik, liste) => `https://music.youtube.com/watch?v=${kimlik}` + (liste ? `&list=${liste}` : "");
+
+// Listenin YouTube Music'teki sayfası. Geçici listelerin (TLGG…) sayfası yok, onlar yalnız muzikAdresi ile çalıyor
+export const listeAdresi = liste => `https://music.youtube.com/playlist?list=${liste}`;

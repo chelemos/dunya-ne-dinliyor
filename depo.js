@@ -1,7 +1,7 @@
 // Seçimlerin ve listelerin saklandığı yer: bilgisayardaki programda veri/durum.json (sunucu.py),
 // sayfa internette yayımlanırsa (sunucu yok) o cihazın tarayıcısı.
-import { buda, duzelt } from "./listeler.js?v=3c4e6b57";
-import { ULKE } from "./ulkeler.js?v=3c4e6b57";
+import { buda, duzelt } from "./listeler.js?v=f9dd2b85";
+import { ULKE } from "./ulkeler.js?v=f9dd2b85";
 
 const AD = "dunya-ne-dinliyor";
 export let sunucu = false;
@@ -33,7 +33,8 @@ export function kaydet(durum) {
 }
 
 // Bilgisayarda: YouTube Music'i tek pencerede açar, önceki şarkının penceresini kapatır. false: olmadı, bağlantı açılsın.
-// sira: karmada bu şarkıdan başlayarak çalınacaklar (en çok 50); verilmezse şarkı ülke listesinin içinde açılır
+// liste: ülkenin listesi ya da karmanın geçici listesi (youtube.js, listeKur).
+// sira: karmada bu şarkıdan başlayarak çalınacaklar (en çok 50); verilmezse şarkı verilen listenin içinde açılır
 export async function muzikPenceresi(video, liste, sira) {
   try {
     const c = await fetch("api/cal", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ video, liste, sira }) });

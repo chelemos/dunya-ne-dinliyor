@@ -1,8 +1,8 @@
-import { ayikla } from "./adlar.js?v=3c4e6b57";
-import * as depo from "./depo.js?v=3c4e6b57";
-import { degisim, karma, listeEkle, oncekiListe, sonListe, yerleri } from "./listeler.js?v=3c4e6b57";
-import { ULKE, ULKELER, siteAdresi } from "./ulkeler.js?v=3c4e6b57";
-import { adlariAl, listeyiAl, muzikAdresi } from "./youtube.js?v=3c4e6b57";
+import { ayikla } from "./adlar.js?v=f9dd2b85";
+import * as depo from "./depo.js?v=f9dd2b85";
+import { degisim, karma, listeEkle, oncekiListe, sonListe, yerleri } from "./listeler.js?v=f9dd2b85";
+import { ULKE, ULKELER, siteAdresi } from "./ulkeler.js?v=f9dd2b85";
+import { LISTE_SINIRI, adlariAl, listeAdresi, listeKur, listeyiAl, muzikAdresi } from "./youtube.js?v=f9dd2b85";
 
 const SAAT = 60 * 60 * 1000;
 const DENETIM_ARASI = 6 * SAAT; // açılışta ve pencereye dönünce, son denetim bundan eskiyse kendiliğinden bakılır
@@ -71,6 +71,8 @@ function satirCiz(kod, kimlik, sira, onceki, yerler) {
   return satir;
 }
 
+const hepsiYazisi = adet => adet > LISTE_SINIRI ? `İlk ${LISTE_SINIRI} şarkıyı YouTube Music'te aç` : `${adet} şarkının hepsini YouTube Music'te aç`;
+
 function kolonCiz(kod, yerler) {
   const u = ULKE[kod], l = sonListe(durum, kod), onceki = oncekiListe(durum, kod);
   const yeniSayisi = onceki ? l.sarkilar.filter(k => !onceki.sarkilar.includes(k)).length : 0;
@@ -94,6 +96,9 @@ function kolonCiz(kod, yerler) {
     kolon.append(h("p", { class: "eksik" }, `YouTube'un çalma listesinde bu hafta ${l.sarkilar.length} şarkı var. `
       + "Eksik olandan sonraki şarkılar resmî sıralamadakinden biraz üstte görünür."));
   }
+  // Dokunmatikte listenin sayfası açılır: orada Çal'a basılır, istenirse kitaplığa eklenir. Tarayıcıda hemen çalmaya başlar
+  kolon.append(h("div", { class: "hepsi" }, h("a", { href: dokunmatik ? listeAdresi(u.liste) : muzikAdresi(l.sarkilar[0], u.liste), target: dokunmatik ? null : "_blank",
+    "data-kimlik": l.sarkilar[0], "data-liste": u.liste, "data-ad": u.ad, title: `${u.ad} listesi baştan sona` }, hepsiYazisi(l.sarkilar.length))));
   return kolon;
 }
 
@@ -117,7 +122,9 @@ function karmaCiz(yerler) {
       " Bu sıra YouTube'un değil, programın tahmini: şarkının ülkelerdeki yerine ve o ülkelerde ne kadar müzik dinlendiğine bakar."
       + (dunya ? " Dünya geneli toplama girmez, sırası yanda yazar." : "")
       + (gelmeyen.length && !mesgul ? ` ${adlari(gelmeyen)} listesi alınamadığı için karmada yok.` : "")),
-    h("ol", {}, ...karma(durum, ULKE).map((k, i) => satirCiz(null, k, i + 1, onceki, yerler))));
+    h("ol", {}, ...karma(durum, ULKE).map((k, i) => satirCiz(null, k, i + 1, onceki, yerler))),
+    h("div", { class: "hepsi" }, h("a", { id: "karma-hepsi", target: dokunmatik ? null : "_blank", "data-ad": "Karma liste" }), // içi: hepsiniYenile
+      h("p", { id: "karma-hepsi-yazi", role: "status" }), h("div", { id: "karma-kutu", hidden: true })));
   return kolon;
 }
 
@@ -133,11 +140,13 @@ function ciz() {
   dugme.ortak.querySelector("b").textContent = ortakSayisi;
   if (dugme.ortak.hidden) ortakGoster(false);
   dugme.guncelle.disabled = mesgul || !durum.secili.length;
+  hepsiniYenile();
 }
 
 function ortakGoster(acik) {
   dugme.ortak.setAttribute("aria-pressed", acik);
   kolonlar.classList.toggle("yalniz-ortak", acik);
+  hepsiniYenile();
 }
 
 const kaydirma = { yan: [0, 0], karma: [0, 0] }; // her görünüm kaldığı yerden sürsün
@@ -148,6 +157,66 @@ function gorunumSec(yeni) {
   ciz();
   alan.scrollTo(...kaydirma[yeni]);
   depo.kaydet(durum);
+}
+
+// ---------------------------------------------------------------- karmanın hepsini açmak
+
+// Karmanın YouTube'da hazır listesi yok: ekranda görünen sıradan geçici bir liste kurulur (youtube.js, listeKur). Telefonda uygulamayı
+// yalnız hazır bir bağlantıya dokunmak güvenle açtığı için liste, düğmeye yaklaşılınca önceden kurulur; düğmeye basılınca bağlantı hazırdır.
+const LISTE_OMRU = 2 * SAAT; // kurulan listeler en az 2,5 saat çaldı; daha eskisi yeniden kurulur
+const KARMA_YAZISI = "Şarkılar bu sırayla çalar. Liste geçicidir; saklamak istersen YouTube Music'te, sıradaki şarkıların üstündeki Kaydet'e bas.";
+let kurulan = null;   // { sira, liste, an }: son kurulan geçici liste
+let basilanAn = 0;    // bağlantı hazır olmadan düğmeye basıldıysa ne zaman
+const yaklasinca = new IntersectionObserver(g => { if (g.at(-1).isIntersecting) hepsiniKur(); }, { root: alan, rootMargin: "600px 0px" });
+
+const gorunenSatirlar = () => [...kolonlar.querySelectorAll(kolonlar.matches(".yalniz-ortak") ? ".satir.ortak" : ".satir")];
+const gorunenSira = () => gorunenSatirlar().slice(0, LISTE_SINIRI).map(s => s.dataset.kimlik);
+
+// Düğmeyi ekrandaki sıraya uydurur: o sıranın listesi kuruluysa bağlantı hazır, değilse düğmeye yaklaşılınca kurulacak
+function hepsiniYenile() {
+  yaklasinca.disconnect();
+  const d = bul("karma-hepsi");
+  if (!d) return;
+  const sira = gorunenSira(), hazir = kurulan?.sira === sira.join() && Date.now() - kurulan.an < LISTE_OMRU;
+  d.textContent = hepsiYazisi(gorunenSatirlar().length);
+  d.parentElement.hidden = sira.length < 2; // süzgeçte tek şarkı kaldıysa liste gerekmez
+  d.href = hazir ? muzikAdresi(sira[0], kurulan.liste) : "#";
+  d.dataset.kimlik = sira[0];
+  d.dataset.liste = hazir ? kurulan.liste : "";
+  bul("karma-hepsi-yazi").textContent = KARMA_YAZISI;
+  if (!hazir && sira.length > 1) yaklasinca.observe(d);
+}
+
+async function hepsiniKur() {
+  const kutu = bul("karma-kutu"), sira = gorunenSira();
+  if (mesgul || !kutu?.hidden) return; // listeler yenileniyorsa ekran birazdan yeniden çizilir; kutu açıksa zaten kuruluyor
+  yaklasinca.disconnect();
+  kutu.hidden = false;
+  bul("karma-hepsi-yazi").textContent = "YouTube listeyi hazırlıyor…";
+  try {
+    kurulan = { liste: await listeKur(sira, kutu), sira: sira.join(), an: Date.now() };
+  } catch (hata) {
+    console.warn("karma", hata);
+    kutu.hidden = true;
+    if (kutu.isConnected) bul("karma-hepsi-yazi").textContent = "Liste hazırlanamadı. İnternet bağlantını denetle, sonra düğmeye yeniden bas.";
+    return;
+  }
+  kutu.hidden = true;
+  hepsiniYenile();
+  const d = bul("karma-hepsi");
+  if (basilanAn && d?.dataset.liste) { // beklerken basılmıştı. Tarayıcı dokunuşu 5 saniye geçerli sayıyor, geçtiyse yeniden basılır
+    if (Date.now() - basilanAn < 5000) hepsiniAc(d);
+    else bul("karma-hepsi-yazi").textContent = "Liste hazır, düğmeye yeniden bas.";
+  }
+  basilanAn = 0;
+}
+
+async function hepsiniAc(d) {
+  if (depo.sunucu) {
+    yaz(`YouTube Music'te açılıyor: ${d.dataset.ad}`);
+    if (await depo.muzikPenceresi(d.dataset.kimlik, d.dataset.liste)) return;
+  }
+  if (dokunmatik) location.href = d.href; else window.open(d.href, "_blank");
 }
 
 let yaziSuresi;
@@ -230,7 +299,7 @@ function gerekenleriGuncelle() {
 
 // Karmada basılan şarkıdan sonra çalınacaklar: ekranda görünen sıra (YouTube en çok 50 şarkı alıyor)
 function karmaSirasi(satir) {
-  const sira = [...kolonlar.querySelectorAll(kolonlar.matches(".yalniz-ortak") ? ".satir.ortak" : ".satir")];
+  const sira = gorunenSatirlar();
   return sira.slice(sira.indexOf(satir)).slice(0, 50).map(s => s.dataset.kimlik);
 }
 
@@ -251,6 +320,20 @@ kolonlar.addEventListener("click", e => {
     if (depo.sunucu && !e.ctrlKey && !e.metaKey && !e.shiftKey) e.preventDefault();
     else if (depo.sunucu) return;
     cal(baglanti);
+    return;
+  }
+  const hepsi = e.target.closest(".hepsi a");
+  if (hepsi) {
+    if (hepsi.id === "karma-hepsi") hepsiniYenile(); // sayfa saatlerdir açıksa geçici listenin süresi geçmiştir
+    if (!hepsi.dataset.liste) { // karma: liste daha kurulmadı
+      e.preventDefault();
+      basilanAn = Date.now();
+      hepsiniKur();
+      bul("karma-hepsi-yazi").textContent = mesgul ? "Listeler yenileniyor, bitince yeniden bas." : "YouTube listeyi hazırlıyor, birazdan açılacak…";
+    } else if (depo.sunucu && !e.ctrlKey && !e.metaKey && !e.shiftKey) {
+      e.preventDefault();
+      hepsiniAc(hepsi);
+    }
     return;
   }
   const git = e.target.closest("[data-git]");
@@ -333,7 +416,11 @@ secici.addEventListener("close", () => {
   gerekenleriGuncelle();
 });
 
-document.addEventListener("visibilitychange", () => { if (durum) gerekenleriGuncelle(); });
+document.addEventListener("visibilitychange", () => {
+  if (!durum || document.hidden) return;
+  hepsiniYenile(); // saatler sonra dönüldüyse geçici listenin süresi geçmiştir
+  gerekenleriGuncelle();
+});
 
 // ---------------------------------------------------------------- açılış
 
