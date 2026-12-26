@@ -29,8 +29,7 @@ async function oynaticiyaSor(ayarlar, kutu, sor) {
   let oynatici;
   try {
     oynatici = new YT.Player(yer, { width: 320, height: 200, playerVars: { ...ayarlar, hl: "tr", playsinline: 1 } });
-    const son = Date.now() + 15000;
-    while (Date.now() < son && kutu.isConnected) { // ekran yeniden çizilince kutu gider, beklemek boşuna
+    for (let i = 0; i < 100; i++) { // 15 saniye. Saate bakılmaz: başka uygulamaya geçilince sayfa durur, dönülünce kaldığı yerden sürer
       await bekle(150);
       const cevap = sor(oynatici); // oynatıcının işlevleri hazır olunca gelir
       if (cevap) return cevap;
@@ -88,6 +87,12 @@ export async function adlariAl(kimlikler) {
 
 // liste verilirse şarkı o listenin içinde açılır: bitince YouTube Music sıradaki şarkıya geçer. Verilmezse yalnız şarkı açılır
 export const muzikAdresi = (kimlik, liste) => `https://music.youtube.com/watch?v=${kimlik}` + (liste ? `&list=${liste}` : "");
+
+// Android TV'de aynısı, televizyonun kendi YouTube uygulamasında. Televizyonda YouTube Music uygulaması yok (YouTube'un içinde), web sitesi
+// de hesapsız ve reklamlı açılıyor. "intent:" bağlantısını tarayıcı (TV Bro) sormadan uygulamaya veriyor; vermeyen tarayıcı fallback'i açar.
+// Ülke listeleri de geçici listeler de orada basılan şarkıdan başlayıp sırayla çalıyor (evdeki televizyonda denendi, 26 Aralık 2026)
+export const tvAdresi = (kimlik, liste) => `intent://www.youtube.com/watch?v=${kimlik}&list=${liste}#Intent;scheme=https;`
+  + `package=com.google.android.youtube.tv;S.browser_fallback_url=${encodeURIComponent(muzikAdresi(kimlik, liste))};end`;
 
 // Listenin YouTube Music'teki sayfası. Geçici listelerin (TLGG…) sayfası yok, onlar yalnız muzikAdresi ile çalıyor
 export const listeAdresi = liste => `https://music.youtube.com/playlist?list=${liste}`;

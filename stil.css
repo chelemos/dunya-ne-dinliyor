@@ -58,7 +58,7 @@ button.asil:hover:enabled { filter: brightness(1.08); }
 #alan { flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; scroll-padding-top: 78px; }
 #kolonlar { display: grid; grid-template-columns: repeat(var(--adet, 1), minmax(var(--en-az), 1fr)); width: max(100%, calc(var(--adet, 1) * var(--en-az))); }
 .kolon { container-type: inline-size; min-width: 0; background: var(--kart); }
-.kolon:not(:last-child) ol { border-right: 1px solid var(--cizgi); }
+.kolon:not(:last-child) :is(ol, .hepsi) { border-right: 1px solid var(--cizgi); }
 
 .kolon > header {
   position: sticky; top: 0; z-index: 2; height: 74px; padding: 8px 10px 0 18px; overflow: hidden; color: var(--fildisi);
@@ -123,17 +123,14 @@ ol { list-style: none; padding: 0; }
 .satir:active { background: color-mix(in srgb, var(--vurgu) 16%, var(--kart)); }
 .yalniz-ortak .satir:not(.ortak), .yalniz-ortak .eksik { display: none; }
 .bos, .eksik { padding: 18px; color: var(--soluk); }
-.hepsi { padding: 14px 12px; }
+.hepsi { padding: 12px; border-bottom: 1px solid var(--cizgi); }
 .hepsi a { /* listenin tamamını açan düğme */
-  display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 46px; max-width: 420px; margin: 0 auto; padding: 8px 14px;
+  display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 46px; padding: 8px 14px;
   border: 1px solid #46604f; border-radius: 6px; background: var(--cam); color: var(--kehribar); font-weight: 600; line-height: 1.25; text-decoration: none;
 }
 .hepsi a::before { content: ""; flex: none; border: solid transparent; border-width: 6px 0 6px 10px; border-left-color: currentColor; }
 .hepsi a:hover { background: var(--cam-acik); }
-.hepsi p { max-width: 60ch; margin: 10px auto 0; color: var(--soluk); font-size: 12.5px; text-align: center; }
-#karma-kutu { width: 320px; height: 200px; margin: 12px auto 0; background: #000; }
-#karma-kutu iframe { display: block; border: 0; }
-.eksik { padding-bottom: 4px; font-size: 12.5px; }
+.eksik { font-size: 12.5px; }
 
 @container (max-width: 320px) {
   .satir { grid-template-columns: 36px 52px minmax(0, 1fr) auto; column-gap: 8px; padding-right: 8px; }
@@ -152,18 +149,21 @@ ol { list-style: none; padding: 0; }
   .kolon > header h2 { font-size: 18px; }
   .kolon > header p { padding-right: 0; }
   .kolon > header p span, .kolon-isler a { display: none; }
-  .hepsi { padding: 12px 8px; }
-  .hepsi a { gap: 8px; padding: 8px 9px; font-size: 13px; }
+  .hepsi { padding: 8px; }
+  .hepsi a { gap: 8px; padding: 6px 9px; font-size: 13px; }
 }
 
 /* ---- karma: tek liste, ülkelerdeki yerleri satırın sağında (telefonda altında) */
 .karma { justify-self: center; width: min(100%, 940px); }
 .karma > header p { padding-right: 8px; }
-.aciklama { padding: 11px 18px 12px; border-bottom: 1px solid var(--cizgi); color: var(--soluk); font-size: 13px; }
-.aciklama b { color: var(--yazi); font-weight: 600; }
+.karma .hepsi { display: flex; align-items: center; gap: 10px 16px; padding: 12px 18px; }
+.karma .hepsi a { flex: none; }
+.karma .hepsi p { color: var(--soluk); font-size: 13px; }
+.karma .hepsi b { color: var(--yazi); font-weight: 600; }
 .karma .satir { grid-template: "sira resim sarki rozet" 1fr "sira resim sanatci rozet" 1fr / 48px 64px minmax(0, 1fr) auto; }
 .karma .rozetler { align-self: center; }
 @container (max-width: 620px) {
+  .karma .hepsi { flex-direction: column; align-items: stretch; padding: 12px; }
   .karma .satir { height: 82px; grid-template: "sira resim sarki" auto "sira resim sanatci" auto "sira resim rozet" 1fr / 42px 64px minmax(0, 1fr); }
   .karma .rozetler { align-self: end; }
   .karma .rozet:nth-of-type(n+5), .karma .fazla.genis { display: none; }
@@ -230,14 +230,7 @@ dialog form { display: flex; flex-direction: column; max-height: inherit; }
   #ortak span { display: none; }
   h1 { font-size: 19px; }
   #durum { font-size: 11.5px; }
-  /* Listenin sonuna inince düğme yapışkan başlığın altında kalmasın */
-  .hepsi { padding-block: 8px; }
-  .karma .hepsi { display: grid; grid-template-columns: minmax(290px, auto) 1fr; align-items: center; gap: 0 16px; }
-  .karma .hepsi p { margin: 0; text-align: left; }
-  #karma-kutu { grid-column: 1 / -1; }
-  footer { padding-block: 8px max(10px, env(safe-area-inset-bottom)); font-size: 11.5px; }
-  footer p { max-width: none; }
-  footer p + p { margin-top: 3px; }
+  .kolon .hepsi { padding-block: 6px; }
 }
 @media (pointer: coarse) { /* parmakla basılan yerler büyük */
   .ust button, dialog button { min-height: 44px; }
